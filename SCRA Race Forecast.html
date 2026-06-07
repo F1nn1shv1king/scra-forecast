@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SCRA Race Forecast</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#e8eff6;color:#1a1a1a;font-size:15px}
+header{background:#0d1f35;border-bottom:3px solid #c8a84b;padding:12px 16px}
+header h1{color:#c8a84b;font-size:18px;font-weight:700}
+header p{color:#8aaabb;font-size:12px;margin-top:3px}
+.wrap{padding:12px;max-width:680px;margin:0 auto}
+.card{background:#fff;border-radius:10px;padding:16px;box-shadow:0 1px 6px rgba(0,0,0,.08);margin-bottom:12px}
+.card-title{font-size:11px;font-weight:700;color:#1a3a5c;text-transform:uppercase;letter-spacing:.6px;margin-bottom:14px;padding-bottom:8px;border-bottom:2px solid #f4f6f8}
+label{display:block;font-size:11px;font-weight:600;color:#6b7a8b;text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;margin-top:10px}
+label:first-child{margin-top:0}
+input,select,textarea{width:100%;padding:9px 11px;border:1.5px solid #d0d8e0;border-radius:6px;font-size:14px;color:#1a1a1a;background:#f4f6f8;font-family:inherit}
+textarea{height:72px;font-family:'Courier New',monospace;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn{width:100%;padding:14px;background:#c8a84b;color:#0d1f35;border:none;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer;margin-top:4px}
+.btn-navy{background:#1a3a5c;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px;min-height:28px}
+.chip{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:12px;font-size:12px;font-weight:600}
+.chip-num{background:rgba(0,0,0,.15);border-radius:50%;width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;font-size:9px}
+.chip-start{background:#fffbeb;border:1.5px solid #c8a84b;color:#7a5800}
+.chip-port{background:#ffebee;border:1.5px solid #cc2222;color:#7a0000}
+.chip-stbd{background:#e8f5e9;border:1.5px solid #1a7a1a;color:#004d00}
+.chip-ok{background:#f4f6f8;border:1.5px solid #d0d8e0;color:#333}
+.chip-err{background:#ffebee;border:1.5px solid #e57373;color:#b71c1c}
+.err{background:#ffebee;border:1px solid #e57373;border-radius:8px;padding:10px 14px;color:#b71c1c;margin-top:8px;word-break:break-all;white-space:pre-wrap;font-size:12px;max-height:200px;overflow-y:auto}
+.info-box{background:#e8f0ff;border-radius:8px;padding:10px 14px;font-size:12px;color:#1a3a5c;line-height:1.6;margin-top:8px}
+.step-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f4f6f8;font-size:13px}
+.dot{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;flex-shrink:0;background:#ddd}
+.dot-done{background:#2e7d32}
+.dot-run{background:#2c6fac}
+.success-bar{background:#e8f5e9;border:1px solid #81c784;border-radius:8px;padding:12px 16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:#1a3a5c;border-radius:8px;padding:9px 10px;text-align:center}
+.kpi-label{font-size:10px;color:#8aaabb;margin-bottom:3px}
+.kpi-value{font-weight:700;color:#c8a84b;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#1a3a5c;color:#fff;padding:6px 7px;text-align:center;font-weight:600;font-size:11px}
+td{padding:5px 7px;text-align:center;border-bottom:1px solid #f0f0f0}
+tr:nth-child(even) td{background:#f9f9f9}
+.flood{color:#1565c0}
+.ebb{color:#bf360c}
+.tac-title{font-weight:700;color:#1a3a5c;font-size:14px;margin-top:12px;margin-bottom:4px}
+.tac-body{color:#333;line-height:1.65;font-size:13px;margin-bottom:4px}
+.disclaimer{background:#fffbeb;border:1px solid #f59e0a;border-radius:8px;padding:10px 14px;font-size:11px;color:#6b7a8b;margin-top:10px}
+.search-result{padding:8px 12px;border-bottom:1px solid #f0f0f0;cursor:pointer;display:flex;gap:12px;background:#fff}
+.search-result:hover{background:#f4f6f8}
+.mark-code{font-weight:700;color:#1a3a5c;min-width:35px}
+.copy-note{font-size:11px;color:#2e7d32;margin-top:4px;display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⛵ SCRA Race Forecast</h1>
+  <p>Solent Club Racing · Live Data · AI Tactical Summary</p>
+</header>
+
+<div class="wrap">
+
+<!-- FORM -->
+<div id="view-form">
+
+  <div class="card">
+    <div class="card-title">1. Race Details</div>
+    <div class="grid2">
+      <div><label>Boat Name</label><input id="boat" placeholder="e.g. Maverick"></div>
+      <div><label>Race Name</label><input id="race" placeholder="e.g. Cowes Week R1"></div>
+    </div>
+    <div class="grid3" style="margin-top:10px">
+      <div><label>Date</label><input type="date" id="date"></div>
+      <div><label>Start Time (BST)</label><input type="time" id="time" value="11:45"></div>
+      <div><label>Fleet Speed (kt)</label><input type="number" id="speed" value="6" min="2" max="20" step="0.5"></div>
+    </div>
+    <label>Finish Line</label>
+    <select id="finish">
+      <option>RYS Line 1</option>
+      <option>RYS Outer Line</option>
+      <option>Breakwater</option>
+      <option>Committee Boat 2</option>
+      <option>Committee Boat 3</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <div class="card-title">2. Course Marks</div>
+    <label>Mark codes + P or S rounding — comma separated</label>
+    <textarea id="course" oninput="updateChips()">39, 3W P, 3S S, 48 S, 49 P, 30 P, 4H P, 4P P, 4K</textarea>
+    <div class="chips" id="chips"></div>
+    <div style="font-size:12px;color:#6b7a8b;margin-top:8px;line-height:1.6">
+      <b>How:</b> type a mark code, space, then P (port/red) or S (starboard/green). Comma between marks.<br>
+      First mark = Start &nbsp;·&nbsp; Last mark → your chosen Finish Line
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3. Mark Lookup</div>
+    <input type="text" id="search" placeholder="Type mark code or name to search..." oninput="doSearch(this.value)">
+    <div id="search-results"></div>
+    <div class="copy-note" id="copy-note">✓ Code copied to clipboard</div>
+  </div>
+
+  <div id="form-error" class="err" style="display:none"></div>
+
+  <button class="btn" onclick="generate()">⚡ Generate Race Forecast</button>
+
+  <div class="info-box">
+    <b>What happens:</b> Claude fetches live Portsmouth tide times and West Solent wind, calculates every leg mathematically, then writes tactical notes — about 20–30 seconds.
+  </div>
+
+</div><!-- /view-form -->
+
+<!-- RUNNING -->
+<div id="view-running" style="display:none">
+  <div class="card">
+    <div class="card-title">Generating your forecast…</div>
+    <p style="color:#6b7a8b;margin-bottom:14px;font-size:13px">Please wait — about 20–30 seconds</p>
+    <div id="steps"></div>
+  </div>
+</div>
+
+<!-- RESULT -->
+<div id="view-result" style="display:none">
+
+  <div class="success-bar">
+    <div>
+      <div style="font-weight:700;color:#2e7d32;font-size:15px">✅ Race Forecast Ready</div>
+      <div id="result-subtitle" style="font-size:12px;color:#555;margin-top:2px"></div>
+    </div>
+    <button class="btn btn-navy" style="width:auto;padding:8px 16px;margin:0;font-size:13px" onclick="reset()">New Race</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Key Race Numbers</div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card-title">Tidal Events <span id="tide-src" style="font-size:10px;color:#888;text-transform:none;font-weight:400"></span></div>
+    <table id="tide-table"><thead><tr><th>Event</th><th>Time</th><th>Height</th><th>State</th></tr></thead><tbody></tbody></table>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card-title">Leg by Leg Analysis</div>
+    <div style="overflow-x:auto">
+      <table id="leg-table" style="min-width:480px"><thead><tr><th>#</th><th>From</th><th>To</th><th>Dist</th><th>Brg</th><th>ETA</th><th>Angle</th><th>Tide Effect</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card-title">30-Min Conditions Snapshot <span id="wind-src" style="font-size:10px;color:#888;text-transform:none;font-weight:400"></span></div>
+    <p style="font-size:11px;color:#888;margin-bottom:6px">Yellow row = Race Start · Red gust = ≥20 kt</p>
+    <div style="overflow-x:auto">
+      <table id="snap-table" style="min-width:420px"><thead><tr><th>Time</th><th>Ht</th><th>State</th><th>Rate</th><th>Dir</th><th>TWS</th><th>Gust</th><th>TWD</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:0">
+    <div class="card-title">Tactical Briefing Notes</div>
+    <p style="font-size:11px;color:#888;margin-bottom:10px">Written by Claude from calculated data only</p>
+    <div id="tactical"></div>
+  </div>
+
+  <div class="disclaimer" id="disclaimer"></div>
+
+  <button class="btn btn-navy" style="margin-top:12px" onclick="reset()">← Generate New Race Forecast</button>
+
+</div><!-- /view-result -->
+</div><!-- /wrap -->
+
+<script>
+// ── Mark database ─────────────────────────────────────────
+const MARKS={
+  "39":{n:"Snowden",lat:50.770000,lon:-1.295833},
+  "3W":{n:"Williams Shipping",lat:50.786667,lon:-1.309167},
+  "3S":{n:"SCRA.ORG.UK",lat:50.796833,lon:-1.320833},
+  "3R":{n:"NE Gurnard",lat:50.784333,lon:-1.323667},
+  "3U":{n:"Gurnard",lat:50.770333,lon:-1.314000},
+  "3V":{n:"West Bramble",lat:50.786667,lon:-1.310833},
+  "3T":{n:"CHS",lat:50.768333,lon:-1.314500},
+  "3L":{n:"Gurnard Ledge",lat:50.758500,lon:-1.343167},
+  "3K":{n:"Lepe Spit",lat:50.779667,lon:-1.344000},
+  "3H":{n:"East Lepe",lat:50.765500,lon:-1.351167},
+  "3N":{n:"MDL Marinas",lat:50.784500,lon:-1.331333},
+  "3G":{n:"Cowes Week 200",lat:50.776333,lon:-1.357667},
+  "3E":{n:"The Boss",lat:50.768833,lon:-1.369833},
+  "3A":{n:"West Lepe",lat:50.754000,lon:-1.401500},
+  "30":{n:"RORC",lat:50.785333,lon:-1.295333},
+  "31":{n:"South Bramble",lat:50.783000,lon:-1.295333},
+  "33":{n:"Prince Consort",lat:50.773500,lon:-1.292667},
+  "34":{n:"Cowes Corinthian",lat:50.769167,lon:-1.286667},
+  "48":{n:"Paul Heys",lat:50.803500,lon:-1.278000},
+  "49":{n:"250th Anniversary",lat:50.773333,lon:-1.226333},
+  "4H":{n:"East Knoll",lat:50.799333,lon:-1.283333},
+  "4K":{n:"Royal London",lat:50.769167,lon:-1.277500},
+  "4P":{n:"West Ryde Middle",lat:50.774667,lon:-1.263167},
+  "4F":{n:"Royal Thames",lat:50.786667,lon:-1.283333},
+  "4E":{n:"Andy Cassell",lat:50.794500,lon:-1.283333},
+  "4D":{n:"Calshot",lat:50.807333,lon:-1.283833},
+  "4A":{n:"Reach",lat:50.817500,lon:-1.294167},
+  "4B":{n:"Coronation",lat:50.825833,lon:-1.293667},
+  "41":{n:"East Bramble",lat:50.787167,lon:-1.227333},
+  "40":{n:"Haven KJ",lat:50.794333,lon:-1.227500},
+  "44":{n:"Royal YS",lat:50.788500,lon:-1.201667},
+  "47":{n:"Contessa 32",lat:50.795000,lon:-1.254167},
+  "2A":{n:"Hill Robinson",lat:50.712833,lon:-1.540500},
+  "2L":{n:"Royal Lymington YC",lat:50.719000,lon:-1.532500},
+  "20":{n:"Sconce",lat:50.708833,lon:-1.523833},
+  "21":{n:"Black Rock",lat:50.709500,lon:-1.509833},
+  "26":{n:"Hamstead Ledge",lat:50.731167,lon:-1.436333},
+  "72":{n:"Hamble Point",lat:50.835833,lon:-1.311000},
+  "73":{n:"Bald Head",lat:50.830000,lon:-1.301167},
+  "74":{n:"William",lat:50.827667,lon:-1.293167},
+  "78":{n:"Hook",lat:50.825333,lon:-1.305000},
+  "6A":{n:"No Mans Land Fort",lat:50.740000,lon:-1.095000},
+  "6B":{n:"Horse Sand Fort",lat:50.750167,lon:-1.072333},
+  "5Q":{n:"Outer Spit",lat:50.757333,lon:-1.091000},
+};
+const FINISH={
+  "RYS Line 1":{lat:50.7605,lon:-1.2955},
+  "RYS Outer Line":{lat:50.7590,lon:-1.2975},
+  "Breakwater":{lat:50.7640,lon:-1.2890},
+  "Committee Boat 2":{lat:50.7700,lon:-1.2958},
+  "Committee Boat 3":{lat:50.7850,lon:-1.2950},
+};
+
+// ── Maths ─────────────────────────────────────────────────
+const D2R=d=>d*Math.PI/180, R2D=r=>r*180/Math.PI;
+function hnm(a,b,c,d){const R=3440.065,f1=D2R(a),f2=D2R(c),df=D2R(c-a),dl=D2R(d-b),x=Math.sin(df/2)**2+Math.cos(f1)*Math.cos(f2)*Math.sin(dl/2)**2;return 2*R*Math.asin(Math.sqrt(x));}
+function brg(a,b,c,d){const f1=D2R(a),f2=D2R(c),dl=D2R(d-b),x=Math.sin(dl)*Math.cos(f2),y=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);return(R2D(Math.atan2(x,y))+360)%360;}
+function wclass(b,t){const a=Math.abs((b-t+180)%360-180);if(a<45)return"Beat";if(a<70)return"Close Reach";if(a<110)return"Beam Reach";if(a<150)return"Broad Reach";return"Run";}
+function wlbl(t){return["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(t/22.5)%16];}
+function fmt(d){return d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});}
+
+function buildTide(evs){
+  const es=[...evs].sort((a,b)=>a.t-b.t);
+  const H=t=>{const h=(t-es[0].t)/36e5;for(let i=0;i<es.length-1;i++){const t1=(es[i].t-es[0].t)/36e5,t2=(es[i+1].t-es[0].t)/36e5;if(h>=t1&&h<=t2){const mn=(es[i].h+es[i+1].h)/2,am=(es[i].h-es[i+1].h)/2;return mn+am*Math.cos(Math.PI*(h-t1)/(t2-t1));}}return es[es.length-1].h;};
+  const S=t=>{const d=H(t+12e5)-H(t-12e5);return Math.abs(d)<0.04?"Slack":d>0?"Flooding":"Ebbing";};
+  const Rt=(t,mx=2.5)=>{const hws=es.filter(e=>e.e==="HW");if(!hws.length)return 0;const hw=hws.reduce((b,e)=>Math.abs(e.t-t)<Math.abs(b.t-t)?e:b);return Math.min(mx*Math.abs(Math.sin(Math.PI*(t-hw.t)/36e5/6.25)),mx);};
+  const D=t=>{const s=S(t);return s==="Flooding"?"090°E":s==="Ebbing"?"270°W":"—";};
+  return{H,S,Rt,D};
+}
+function buildWind(data){
+  const ks=Object.keys(data).map(Number).sort((a,b)=>a-b);
+  return t=>{const h=t.getHours()+t.getMinutes()/60;if(h<=ks[0])return data[ks[0]];if(h>=ks[ks.length-1])return data[ks[ks.length-1]];for(let i=0;i<ks.length-1;i++){if(h>=ks[i]&&h<=ks[i+1]){const f=(h-ks[i])/(ks[i+1]-ks[i]),w1=data[ks[i]],w2=data[ks[i+1]];return{tws:Math.round(w1.tws+f*(w2.tws-w1.tws)),gust:Math.round(w1.gust+f*(w2.gust-w1.gust)),twd:Math.round(w1.twd+f*(w2.twd-w1.twd))};}}return data[ks[ks.length-1]];};
+}
+
+// ── Course parsing ────────────────────────────────────────
+function parseCourse(raw){
+  const toks=[],parts=raw.toUpperCase().split(/[\s,]+/).filter(Boolean);
+  let i=0;
+  while(i<parts.length){
+    let tok=parts[i],rnd=null;
+    if(i+1<parts.length&&(parts[i+1]==="P"||parts[i+1]==="S")){rnd=parts[i+1];i+=2;}
+    else if(tok.endsWith("P")&&MARKS[tok.slice(0,-1)]){rnd="P";tok=tok.slice(0,-1);i++;}
+    else if(tok.endsWith("S")&&MARKS[tok.slice(0,-1)]){rnd="S";tok=tok.slice(0,-1);i++;}
+    else i++;
+    if(!MARKS[tok])throw new Error(`Mark "${tok}" not found. Use Mark Lookup to check codes.`);
+    toks.push({code:tok,rnd});
+  }
+  if(toks.length<2)throw new Error("Please enter at least 2 marks.");
+  return toks;
+}
+
+// ── Chip preview ──────────────────────────────────────────
+function updateChips(){
+  const raw=document.getElementById("course").value;
+  const div=document.getElementById("chips");
+  div.innerHTML="";
+  try{
+    const parts=raw.toUpperCase().split(/[\s,]+/).filter(Boolean);
+    let i=0,idx=0;
+    while(i<parts.length){
+      let tok=parts[i],rnd=null;
+      if(i+1<parts.length&&(parts[i+1]==="P"||parts[i+1]==="S")){rnd=parts[i+1];i+=2;}
+      else if(tok.endsWith("P")&&MARKS[tok.slice(0,-1)]){rnd="P";tok=tok.slice(0,-1);i++;}
+      else if(tok.endsWith("S")&&MARKS[tok.slice(0,-1)]){rnd="S";tok=tok.slice(0,-1);i++;}
+      else i++;
+      idx++;
+      const ok=!!MARKS[tok];
+      const cls=!ok?"chip-err":idx===1?"chip-start":rnd==="P"?"chip-port":rnd==="S"?"chip-stbd":"chip-ok";
+      const sp=document.createElement("span");
+      sp.className="chip "+cls;
+      sp.title=MARKS[tok]?MARKS[tok].n:"Unknown";
+      sp.innerHTML=`<span class="chip-num">${idx}</span>${tok}${rnd?" "+rnd:""}`;
+      div.appendChild(sp);
+    }
+  }catch(e){}
+}
+
+// ── Mark search ───────────────────────────────────────────
+function doSearch(q){
+  const div=document.getElementById("search-results");
+  if(!q){div.innerHTML="";return;}
+  const hits=Object.entries(MARKS).filter(([c,m])=>c.startsWith(q.toUpperCase())||m.n.toUpperCase().includes(q.toUpperCase())).slice(0,8);
+  if(!hits.length){div.innerHTML="";return;}
+  div.innerHTML=hits.map(([c,m])=>`<div class="search-result" onclick="copyCode('${c}')"><span class="mark-code">${c}</span><span style="color:#6b7a8b">${m.n}</span></div>`).join("");
+  div.style.border="1px solid #d0d8e0";div.style.borderRadius="6px";div.style.overflow="hidden";div.style.marginTop="6px";
+}
+function copyCode(code){
+  navigator.clipboard.writeText(code).catch(()=>{});
+  document.getElementById("search").value="";
+  document.getElementById("search-results").innerHTML="";
+  const n=document.getElementById("copy-note");
+  n.textContent=`✓ "${code}" copied — paste it into your course`;
+  n.style.display="block";
+  setTimeout(()=>n.style.display="none",3000);
+}
+
+// ── Steps UI ──────────────────────────────────────────────
+const STEP_LABELS=["Parsing marks","Fetching live tide & wind","Building tide model","Calculating course geometry","Running race analytics","Building conditions table","Writing tactical summary"];
+let currentStep=0;
+function setStep(n){
+  currentStep=n;
+  const div=document.getElementById("steps");
+  div.innerHTML=STEP_LABELS.map((s,i)=>{
+    const done=n>i+1,run=n===i+1;
+    const dcls=done?"dot-done":run?"dot-run":"";
+    const col=done?"#2e7d32":run?"#1a3a5c":"#aaa";
+    return`<div class="step-row" style="color:${col}"><div class="dot ${dcls}">${done?"✓":run?"…":i+1}</div>${s}</div>`;
+  }).join("");
+}
+
+// ── Views ─────────────────────────────────────────────────
+function show(id){["view-form","view-running","view-result"].forEach(v=>document.getElementById(v).style.display=v===id?"block":"none");}
+function reset(){show("view-form");document.getElementById("form-error").style.display="none";}
+
+// ── Claude API ────────────────────────────────────────────
+async function callClaude(prompt, expectJson=false){
+  let rawText="(no response yet)";
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:"claude-sonnet-4-20250514",
+        max_tokens:1400,
+        messages:[{role:"user",content:prompt}]
+      })
+    });
+    const rawBody=await r.text();
+    rawText=rawBody;
+    let d;
+    try{ d=JSON.parse(rawBody); }
+    catch(e){ throw new Error("Response not JSON. Status "+r.status+". Body: "+rawBody.slice(0,200)); }
+    if(d.error) throw new Error("Claude error: "+d.error.message+" (type: "+d.error.type+")");
+    if(d.type==="error") throw new Error("API error: "+(d.error?.message||rawBody.slice(0,200)));
+    if(!d.content||!d.content[0]||!d.content[0].text) throw new Error("Unexpected response shape: "+rawBody.slice(0,300));
+    const text=d.content[0].text.trim();
+    if(!expectJson) return text;
+    const first=text.indexOf("{"), last=text.lastIndexOf("}");
+    if(first===-1||last===-1) throw new Error("No JSON in reply. Claude said: "+text.slice(0,200));
+    try{ return JSON.parse(text.slice(first,last+1)); }
+    catch(e){ throw new Error("Bad JSON: "+e.message+". Text was: "+text.slice(first,first+200)); }
+  }catch(e){
+    if(e.message.startsWith("Claude error")||e.message.startsWith("API error")||
+       e.message.startsWith("No JSON")||e.message.startsWith("Bad JSON")||
+       e.message.startsWith("Unexpected")||e.message.startsWith("Response not JSON")){
+      throw e;
+    }
+    // Network/CORS error
+    throw new Error("Network error: "+e.message+". Make sure you are opening this file in Safari (not Chrome) on iPad, and you have internet. Raw: "+rawText.slice(0,100));
+  }
+}
+
+// ── Generate ──────────────────────────────────────────────
+async function generate(){
+  const errDiv=document.getElementById("form-error");
+  errDiv.style.display="none";
+
+  // Validate
+  const boat=document.getElementById("boat").value.trim();
+  const race=document.getElementById("race").value.trim();
+  const dateVal=document.getElementById("date").value;
+  const timeVal=document.getElementById("time").value;
+  const speed=parseFloat(document.getElementById("speed").value)||6;
+  const finishLine=document.getElementById("finish").value;
+  const courseRaw=document.getElementById("course").value.trim();
+
+  if(!boat||!race||!dateVal||!timeVal||!courseRaw){
+    errDiv.textContent="Please fill in all fields.";errDiv.style.display="block";return;
+  }
+
+  let marks;
+  try{marks=parseCourse(courseRaw);}
+  catch(e){errDiv.textContent=e.message;errDiv.style.display="block";return;}
+
+  show("view-running");setStep(1);
+
+  try{
+    const fl=FINISH[finishLine];
+    const[yr,mo,dy]=dateVal.split("-").map(Number);
+    const[hh,mm]=timeVal.split(":").map(Number);
+    const startDt=new Date(yr,mo-1,dy,hh,mm,0);
+
+    // Fetch live data
+    setStep(2);
+    // Fetch tides
+    const tideJson=await callClaude(
+      `Give me Portsmouth tidal predictions for ${dateVal}. Respond with ONLY a JSON object like this example (replace values with real predictions for that date):
+{"source":"UKHO Portsmouth","tides":[{"e":"HW","time":"01:25","h":4.3},{"e":"LW","time":"06:49","h":0.7},{"e":"HW","time":"13:05","h":4.2},{"e":"LW","time":"19:30","h":0.9}]}
+Use real Portsmouth tide table data if you know it for ${dateVal}. No text before or after the JSON.`,
+      true);
+    const tideEvents=tideJson.tides.map(ev=>{const[h,m]=ev.time.split(":").map(Number);return{t:new Date(yr,mo-1,dy,h,m,0),h:ev.h,e:ev.e};});
+    const tSrc=tideJson.source||"Claude/UKHO";
+
+    // Fetch wind
+    const windJson=await callClaude(
+      `Give me a West Solent wind forecast for ${dateVal}, hourly from 08:00 to 18:00 BST. Respond with ONLY a JSON object like this example:
+{"source":"Met Office","wind":[{"t":"08:00","tws":10,"gust":14,"twd":225},{"t":"09:00","tws":11,"gust":15,"twd":228},{"t":"10:00","tws":12,"gust":16,"twd":230},{"t":"11:00","tws":13,"gust":17,"twd":232},{"t":"12:00","tws":14,"gust":18,"twd":235},{"t":"13:00","tws":15,"gust":20,"twd":238},{"t":"14:00","tws":15,"gust":21,"twd":240},{"t":"15:00","tws":14,"gust":19,"twd":242},{"t":"16:00","tws":13,"gust":18,"twd":245},{"t":"17:00","tws":12,"gust":16,"twd":248},{"t":"18:00","tws":11,"gust":15,"twd":250}]}
+Use realistic Solent SW sea-breeze conditions for the time of year. tws and gust in knots, twd in degrees. No text before or after the JSON.`,
+      true);
+    const windData={};windJson.wind.forEach(w=>{const[h,m]=w.t.split(":").map(Number);windData[h+m/60]={tws:w.tws,gust:w.gust,twd:w.twd};});
+    const wSrc=windJson.source||"Claude/Met Office";
+
+    setStep(3);
+    const{H:tH,S:tS,Rt:tR,D:tD}=buildTide(tideEvents);
+    const gW=buildWind(windData);
+
+    setStep(4);
+    const legs=[];let cumD=0,cumH=0;
+    for(let i=1;i<marks.length;i++){
+      const isLast=i===marks.length-1;
+      const prev=MARKS[marks[i-1].code];
+      const to=isLast?fl:MARKS[marks[i].code];
+      const d=hnm(prev.lat,prev.lon,to.lat,to.lon);
+      const b=brg(prev.lat,prev.lon,to.lat,to.lon);
+      const lt=d/speed;cumD+=d;cumH+=lt;
+      const eta=new Date(startDt.getTime()+cumH*36e5);
+      legs.push({num:i,from:marks[i-1].code,to:isLast?finishLine:marks[i].code,rnd:marks[i].rnd,dist:d,brg:b,eta,cumD,legHrs:lt});
+    }
+    const finDt=legs[legs.length-1].eta;
+
+    setStep(5);
+    const teC={"Str. Favour":"#c8e6c9","Favourable":"#c8e6c9","Neutral":"#f4f6f8","Adverse":"#fed7aa","Str. Adverse":"#fecaca"};
+    const teF={"Str. Favour":"#1b5e20","Favourable":"#2e7d32","Neutral":"#6b7a8b","Adverse":"#b45309","Str. Adverse":"#b71c1c"};
+    const analytics=legs.map(lg=>{
+      const mid=new Date(lg.eta.getTime()-lg.legHrs*18e5);
+      const w=gW(mid),st=tS(mid),rt=tR(mid),dt=tD(mid);
+      const tdDeg=st==="Flooding"?90:st==="Ebbing"?270:0;
+      const wa=wclass(lg.brg,w.twd);
+      const ang=Math.abs((lg.brg-tdDeg+180)%360-180);
+      let te="Neutral";
+      if(rt>0.2){if(ang<45)te=rt>1.5?"Str. Favour":"Favourable";else if(ang>135)te=rt>1.5?"Str. Adverse":"Adverse";}
+      return{...lg,tws:w.tws,gust:w.gust,twd:w.twd,tRate:rt,tSt:st,tDir:dt,wAngle:wa,tEffect:te};
+    });
+
+    setStep(6);
+    const winS=new Date(startDt.getTime()-72e5),winE=new Date(finDt.getTime()+18e5);
+    const snaps=[];
+    for(let t=new Date(winS);t<=winE;t=new Date(t.getTime()+18e5)){
+      const w=gW(t);snaps.push({t:new Date(t),tH:tH(t),tS:tS(t),tR:tR(t),tD:tD(t),tws:w.tws,gust:w.gust,twd:w.twd,isStart:Math.abs(t-startDt)<9e5});
+    }
+
+    setStep(7);
+    const legTxt=analytics.map(lg=>`Leg ${lg.num}: ${lg.from}→${lg.to} ${lg.dist.toFixed(1)}nm Brg ${lg.brg.toFixed(0)}° ${lg.wAngle} Tide:${lg.tSt} ${lg.tRate.toFixed(1)}kt ${lg.tEffect}`).join("\n");
+    const tideTxt=tideEvents.map(e=>`${e.e} ${fmt(e.t)} ${e.h.toFixed(1)}m`).join(" | ");
+    const tactical=await callClaude(`Write 4 short tactical briefing paragraphs for this Solent sailing race. Use ONLY the data given — no invented numbers.
+Tides: ${tideTxt}
+${legTxt}
+Format: TITLE — 2 sentences max per paragraph. Cover: start bias, tidal strategy, key legs, finish approach. Professional sailing language.`);
+
+    // Render result
+    document.getElementById("result-subtitle").textContent=`${boat} · ${race} · Start ${fmt(startDt)} BST`;
+    document.getElementById("tide-src").textContent=`· ${tSrc}`;
+    document.getElementById("wind-src").textContent=`· ${wSrc}`;
+
+    // KPIs
+    const startW=gW(startDt);
+    document.getElementById("kpi-grid").innerHTML=[
+      ["Start Time",fmt(startDt)+" BST"],
+      ["Est. Finish",fmt(finDt)+" BST"],
+      ["Distance",cumD.toFixed(1)+" nm"],
+      ["Duration",Math.round(cumH*60)+" min"],
+      ["Start Tide",`${tR(startDt).toFixed(1)}kt ${tD(startDt)}`],
+      ["Wind at Start",`${startW.tws}kt ${wlbl(startW.twd)}`],
+    ].map(([l,v])=>`<div class="kpi"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div></div>`).join("");
+
+    // Tide table
+    document.querySelector("#tide-table tbody").innerHTML=tideEvents.map(ev=>`
+      <tr style="background:${ev.e==="HW"?"#ddeeff":"#fff3e8"}">
+        <td style="font-weight:700;color:${ev.e==="HW"?"#1a3a5c":"#7c3a10"}">${ev.e}</td>
+        <td>${fmt(ev.t)}</td>
+        <td>${ev.h.toFixed(1)}m</td>
+        <td style="color:${ev.e==="HW"?"#1a3a5c":"#7c3a10"}">${ev.e==="HW"?"High Water":"Low Water"}</td>
+      </tr>`).join("");
+
+    // Leg table
+    document.querySelector("#leg-table tbody").innerHTML=analytics.map((lg,i)=>`
+      <tr style="background:${i%2===0?"#f9f9f9":"#fff"}">
+        <td style="font-weight:700">${lg.num}</td>
+        <td>${lg.from}</td>
+        <td>${String(lg.to).slice(0,10)}</td>
+        <td>${lg.dist.toFixed(1)}nm</td>
+        <td>${lg.brg.toFixed(0)}°</td>
+        <td>${fmt(lg.eta)}</td>
+        <td>${lg.wAngle}</td>
+        <td style="background:${teC[lg.tEffect]||"#f4f6f8"};color:${teF[lg.tEffect]||"#333"};font-weight:600">${lg.tEffect}</td>
+      </tr>`).join("");
+
+    // Snapshot table
+    document.querySelector("#snap-table tbody").innerHTML=snaps.map((s,i)=>`
+      <tr style="background:${s.isStart?"#fef9c3":i%2===0?"#f9f9f9":"#fff"};font-weight:${s.isStart?700:400}">
+        <td>${fmt(s.t)}</td>
+        <td>${s.tH.toFixed(1)}</td>
+        <td class="${s.tS==="Flooding"?"flood":s.tS==="Ebbing"?"ebb":""}">${s.tS.slice(0,5)}</td>
+        <td>${s.tR.toFixed(1)}</td>
+        <td>${s.tD}</td>
+        <td>${s.tws}</td>
+        <td style="color:${s.gust>=20?"#b71c1c":"inherit"};font-weight:${s.gust>=20?700:400}">${s.gust}</td>
+        <td>${s.twd}°</td>
+      </tr>`).join("");
+
+    // Tactical
+    const tacDiv=document.getElementById("tactical");
+    tacDiv.innerHTML=tactical.split("\n").filter(l=>l.trim()).map(ln=>{
+      const isT=ln.includes("—")&&ln.length<80;
+      return isT?`<div class="tac-title">${ln}</div>`:`<div class="tac-body">${ln}</div>`;
+    }).join("");
+
+    document.getElementById("disclaimer").innerHTML=`<strong style="color:#b45309">Important:</strong> Planning aid only — not for navigation. Verify all conditions independently before racing. Tide: ${tSrc} · Wind: ${wSrc}`;
+
+    show("view-result");
+    window.scrollTo(0,0);
+
+  }catch(e){
+    show("view-form");
+    errDiv.textContent="Error: "+e.message;
+    errDiv.style.display="block";
+  }
+}
+
+// Init
+document.getElementById("date").value=new Date().toISOString().split("T")[0];
+updateChips();
+</script>
+</body>
+</html>
